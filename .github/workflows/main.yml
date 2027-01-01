@@ -35,9 +35,9 @@ jobs:
     strategy:
       matrix:
         include:
-          - beaker-set: ubuntu-2404-64
+          - beaker-set: debian12-64
             puppet-collection: openvox8
-            label: "Ubuntu 24.04"
+            label: "Debian 12"
     steps:
       - uses: docker/login-action@v4.8.0
         with:
