@@ -10,7 +10,6 @@
 # Copyright 2015 Martin Meinhold, unless otherwise noted.
 #
 class roundcube::service inherits roundcube {
-
   if $roundcube::document_root_manage {
     if versioncmp($roundcube::version, '1.7.0') < 0 {
       $real_target = $roundcube::install::target

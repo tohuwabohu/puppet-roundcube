@@ -7,7 +7,6 @@
 # Copyright 2015 Martin Meinhold, unless otherwise noted.
 #
 class roundcube::install inherits roundcube {
-
   $archive_name = "roundcubemail-${roundcube::version}-complete.tar.gz"
   $target = "${roundcube::install_dir}/roundcubemail-${roundcube::version}"
   $download_url = "https://github.com/roundcube/roundcubemail/releases/download/${roundcube::version}/${archive_name}"
@@ -27,7 +26,7 @@ class roundcube::install inherits roundcube {
     cleanup       => $roundcube::archive_cleanup,
     require       => [
       File[$roundcube::install_dir],
-      File[$roundcube::package_dir]
+      File[$roundcube::package_dir],
     ],
   }
 
