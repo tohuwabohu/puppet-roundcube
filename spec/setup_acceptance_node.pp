@@ -1,4 +1,4 @@
-package { 'unzip': }
+package { [ 'cron', 'unzip' ]: }
 
 class { 'php':
   extensions => {
