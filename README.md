@@ -162,5 +162,5 @@ bundle install
 bundle exec rake spec
 bundle exec rake beaker
 ```
-(note: see [Beaker - Supported ENV variables](https://github.com/puppetlabs/beaker-rspec/blob/master/README.md) for a
+(note: see [Beaker - Supported ENV variables](https://docs.openvoxproject.org/ecosystem/latest/devkit/acceptance_testing.html) for a
 list of environment variables to control the default behaviour of Beaker)

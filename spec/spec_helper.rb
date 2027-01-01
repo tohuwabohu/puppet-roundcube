@@ -1,25 +1,24 @@
-RSpec.configure do |c|
-  c.mock_with :rspec
-end
+# frozen_string_literal: true
+
+# puppetlabs_spec_helper will set up coverage if the env variable is set.
+# We want to do this if lib exists and it hasn't been explicitly set.
+ENV['COVERAGE'] ||= 'yes' if Dir.exist?(File.expand_path('../lib', __dir__))
+
+require 'voxpupuli/test/spec_helper'
 
 RSpec.configure do |c|
-  c.default_facts = {
-    # default
-    :networking      => {
-      :ip => '127.0.0.1'
-    },
-
-    # archive
-    :path            => '/usr/bin',
-
-    # concat
-    :concat_basedir  => '/path/to/dir',
-
-    # wget
-    :kernel          => 'deadbeef',
-    :operatingsystem => 'Debian',
-
-    # roundcube
-    :root_home       => '/root',
-  }
+  c.facterdb_string_keys = false
 end
+
+add_mocked_facts!
+
+if File.exist?(File.join(__dir__, 'default_module_facts.yml'))
+  facts = YAML.safe_load(File.read(File.join(__dir__, 'default_module_facts.yml')))
+  facts&.each do |name, value|
+    add_custom_fact name.to_sym, value
+  end
+end
+
+require 'spec_helper_local' if File.file?(File.join(File.dirname(__FILE__), 'spec_helper_local.rb'))
+
+Dir['./spec/support/spec/**/*.rb'].sort.each { |f| require f }

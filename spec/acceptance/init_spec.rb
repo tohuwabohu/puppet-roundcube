@@ -1,22 +1,16 @@
 require 'spec_helper_acceptance'
 
 describe 'roundcube' do
+  deps = <<-PUPPET
+    file { [ '/opt', '/var/cache/puppet', '/var/cache/puppet/archives', '/var/www' ]:
+      ensure => directory,
+    }
+  PUPPET
+
   context 'with default configuration' do
-    let(:manifest) { <<-EOS
-        $required_directories = [
-          '/opt',
-          '/var/cache/puppet',
-          '/var/cache/puppet/archives',
-          '/var/www',
-        ]
-
-        file { $required_directories:
-          ensure => directory,
-        }                            
-
-        class { 'php': }
-        -> class { 'roundcube': }
-      EOS
+    let(:manifest) { deps + <<-PUPPET
+        class { 'roundcube': }
+      PUPPET
     }
 
     specify 'should provision with no errors' do
@@ -66,20 +60,8 @@ describe 'roundcube' do
   end
 
   context 'with custom configuration' do
-    let(:manifest) { <<-EOS
-        $required_directories = [
-          '/opt',
-          '/var/cache/puppet',
-          '/var/cache/puppet/archives',
-          '/var/www',
-        ]
-
-        file { $required_directories:
-          ensure => directory,
-        }
-                                 
-        class { 'php': }
-        -> class { 'roundcube':
+    let(:manifest) { deps + <<-PUPPET
+        class { 'roundcube':
           imap_host    => 'ssl://localhost',
           imap_port    => 993,
           des_key      => 'beefbeefbeefbeefbeefbeef',
@@ -88,7 +70,7 @@ describe 'roundcube' do
             'support_url' => 'http://example.com/helpdesk',
           },
         }
-      EOS
+      PUPPET
     }
 
     specify 'should provision with no errors' do
@@ -112,26 +94,14 @@ describe 'roundcube' do
   end
 
   context 'with custom template' do
-    let(:manifest) { <<-EOS
-        $required_directories = [
-          '/opt',
-          '/var/cache/puppet',
-          '/var/cache/puppet/archives',
-          '/var/www',
-        ]
-
-        file { $required_directories:
-          ensure => directory,
-        }
-
-        class { 'php': }
-        -> class { 'roundcube':
+    let(:manifest) { deps + <<-PUPPET
+        class { 'roundcube':
           config_file_template => 'roundcube/config/options.php.erb',
           options_hash         => {
             'support_url' => 'http://example.com/',
           },
         }
-      EOS
+      PUPPET
     }
 
     specify 'should provision with no errors' do
@@ -152,24 +122,12 @@ describe 'roundcube' do
   end
 
   context 'with 1.7.x' do
-    let(:manifest) { <<-EOS
-        $required_directories = [
-          '/opt',
-          '/var/cache/puppet',
-          '/var/cache/puppet/archives',
-          '/var/www',
-        ]
-
-        file { $required_directories:
-          ensure => directory,
-        }                            
-
-        class { 'php': }
-        -> class { 'roundcube': 
+    let(:manifest) { deps + <<-PUPPET
+        class { 'roundcube': 
           version => '1.7.1',
           checksum => '1e0382bcefd627ab0b6285d3181ddfba5b444fdcf6d49f33f5ea15fbf97864ef',
         }
-      EOS
+      PUPPET
     }
 
     specify 'should provision with no errors' do

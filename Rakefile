@@ -1,29 +1,36 @@
-require 'rubygems'
-require 'puppetlabs_spec_helper/rake_tasks'
-require 'puppet_blacksmith/rake_tasks'
-require 'puppet-lint/tasks/puppet-lint'
-require 'puppet-syntax/tasks/puppet-syntax'
-require 'voxpupuli/acceptance/rake'
-
-exclude_paths = [
-  'pkg/**/*',
-  'spec/**/*',
-  'vendor/**/*',
-]
-
-PuppetLint.configuration.fail_on_warnings = true
-PuppetLint.configuration.ignore_paths = exclude_paths
-PuppetSyntax.exclude_paths = exclude_paths
-
-# work around for https://github.com/voxpupuli/puppet-blacksmith/issues/57
-Rake::Task["module:release"].clear
-namespace :module do
-  task :release => [:clean, :build, :tag, :push, :bump_commit]
+begin
+  require 'voxpupuli/test/rake'
+rescue LoadError
+  # only available if gem group test is installed
 end
 
-task :test => [
-  :syntax,
-  :lint,
-  :metadata_lint,
-  :spec,
-]
+begin
+  require 'voxpupuli/acceptance/rake'
+rescue LoadError
+  # only available if gem group acceptance is installed
+end
+
+begin
+  require 'voxpupuli/release/rake_tasks'
+rescue LoadError
+  # only available if gem group releases is installed
+else
+  # Github Changelog Generator configuration
+  GCGConfig.user = 'tohuwabohu'
+  GCGConfig.project = 'puppet-roundcube'
+end
+
+desc "Run main 'test' task and report merged results to coveralls"
+task test_with_coveralls: [:test] do
+  if Dir.exist?(File.expand_path('../lib', __FILE__))
+    require 'coveralls/rake/task'
+    Coveralls::RakeTask.new
+    Rake::Task['coveralls:push'].invoke
+  else
+    puts 'Skipping reporting to coveralls.  Module has no lib dir'
+  end
+end
+
+task :beaker => "fixtures:prep"
+
+# vim: syntax=ruby

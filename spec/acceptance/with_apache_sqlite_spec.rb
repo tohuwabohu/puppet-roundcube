@@ -1,30 +1,24 @@
 require 'spec_helper_acceptance'
 
 describe 'with Apache + SQLite (1.6.x)' do
-  let(:manifest) { <<-EOS
-      $required_directories = [
-        '/opt',
-        '/var/cache/puppet',
-        '/var/cache/puppet/archives',
-        '/var/www',
-      ]
+  let(:manifest) { <<-PUPPET
+    file { [ '/opt', '/var/cache/puppet', '/var/cache/puppet/archives', '/var/www' ]:
+      ensure => directory,
+    }
 
-      file { $required_directories:
-        ensure => directory,
-      }
+    class { 'apache':
+       mpm_module => 'prefork',
+       docroot    => '/var/www/roundcubemail',
+    }
 
-      class { 'apache':
-         mpm_module => 'prefork',
-         docroot    => '/var/www/roundcubemail',
-      }
+    class { 'apache::mod::php': }      
 
-      class { 'apache::mod::php': }
-                   
-      class { 'php': }
-      -> class { 'roundcube':
-        db_dsn => 'sqlite:////tmp/roundcube.db?mode=0646',
-      }
-    EOS
+    class { 'php': }  
+
+    class { 'roundcube':
+      db_dsn => 'sqlite:////tmp/roundcube.db?mode=0646',
+    }
+    PUPPET
   }
 
   specify 'should provision with no errors' do
@@ -41,32 +35,26 @@ describe 'with Apache + SQLite (1.6.x)' do
 end
 
 describe 'with Apache + SQLite (1.7.x)' do
-  let(:manifest) { <<-EOS
-      $required_directories = [
-        '/opt',
-        '/var/cache/puppet',
-        '/var/cache/puppet/archives',
-        '/var/www',
-      ]
+  let(:manifest) { <<-PUPPET
+    file { [ '/opt', '/var/cache/puppet', '/var/cache/puppet/archives', '/var/www' ]:
+      ensure => directory,
+    }
 
-      file { $required_directories:
-        ensure => directory,
-      }
+    class { 'apache':
+      mpm_module => 'prefork',
+      docroot => '/var/www/roundcubemail',
+    }
 
-      class { 'apache':
-        mpm_module => 'prefork',
-        docroot => '/var/www/roundcubemail',
-      }
+    class { 'apache::mod::php': }
 
-      class { 'apache::mod::php': }
-                   
-      class { 'php': }
-      -> class { 'roundcube':                                  
-        version => '1.7.1',
-        checksum => '1e0382bcefd627ab0b6285d3181ddfba5b444fdcf6d49f33f5ea15fbf97864ef',
-        db_dsn => 'sqlite:////tmp/roundcube.db?mode=0646',
-      }
-    EOS
+    class { 'php': }    
+
+    class { 'roundcube':                                  
+      version => '1.7.1',
+      checksum => '1e0382bcefd627ab0b6285d3181ddfba5b444fdcf6d49f33f5ea15fbf97864ef',
+      db_dsn => 'sqlite:////tmp/roundcube.db?mode=0646',
+    }
+    PUPPET
   }
 
   specify 'should provision with no errors' do

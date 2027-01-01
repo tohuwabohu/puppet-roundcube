@@ -1,26 +1,20 @@
 require 'spec_helper_acceptance'
 
 describe 'roundcube::plugin' do
+  deps = <<-PUPPET
+    file { [ '/opt', '/var/cache/puppet', '/var/cache/puppet/archives', '/var/www' ]:
+      ensure => directory,
+    }
+  PUPPET
+  
   context 'bundled plugin with default configuration' do
-    let(:manifest) { <<-EOS
-        $required_directories = [
-          '/opt',
-          '/var/cache/puppet',
-          '/var/cache/puppet/archives',
-          '/var/www',
-        ]
-
-        file { $required_directories:
-          ensure => directory,
-        }
-                      
-        class { 'php': }
-        -> class { 'roundcube':
+    let(:manifest) { deps + <<-PUPPET
+        class { 'roundcube':
           plugins => [
             'password',
-          ],
+          ],      
         }
-      EOS
+      PUPPET
     }
 
     specify 'should provision with no errors' do
@@ -48,20 +42,8 @@ describe 'roundcube::plugin' do
   end
 
   context 'bundled plugin with configuration parameters' do
-    let(:manifest) { <<-EOS
-        $required_directories = [
-          '/opt',
-          '/var/cache/puppet',
-          '/var/cache/puppet/archives',
-          '/var/www',
-        ]
-
-        file { $required_directories:
-          ensure => directory,
-        }
-
-        class { 'php': }
-        -> class { 'roundcube': }
+    let(:manifest) { deps + <<-PUPPET
+        class { 'roundcube': }
         roundcube::plugin { 'password':
           options_hash => {
             'password_minimum_length'   => 16,
@@ -69,7 +51,7 @@ describe 'roundcube::plugin' do
             'password_force_new_user'   => true,
           },
         }
-      EOS
+      PUPPET
     }
 
     specify 'should provision with no errors' do
@@ -90,20 +72,8 @@ describe 'roundcube::plugin' do
   end
 
   context 'bundled plugin with custom template' do
-    let(:manifest) { <<-EOS
-        $required_directories = [
-          '/opt',
-          '/var/cache/puppet',
-          '/var/cache/puppet/archives',
-          '/var/www',
-        ]
-
-        file { $required_directories:
-          ensure => directory,
-        }
-
-        class { 'php': }
-        -> class { 'roundcube': }
+    let(:manifest) { deps + <<-PUPPET
+        class { 'roundcube': }
         roundcube::plugin { 'password':
           config_file_template => 'roundcube/config/options.php.erb',
           options_hash         => {
@@ -112,7 +82,7 @@ describe 'roundcube::plugin' do
             'password_force_new_user'   => true,
           },
         }
-      EOS
+      PUPPET
     }
 
     specify 'should provision with no errors' do
@@ -133,24 +103,12 @@ describe 'roundcube::plugin' do
   end
 
   context 'plugin from repository' do
-    let(:manifest) { <<-EOS
-        $required_directories = [
-          '/opt',
-          '/var/cache/puppet',
-          '/var/cache/puppet/archives',
-          '/var/www',
-        ]
-
-        file { $required_directories:
-          ensure => directory,
-        }
-
-        class { 'php': }
-        -> class { 'roundcube': }
+    let(:manifest) { deps + <<-PUPPET
+        class { 'roundcube': }
         roundcube::plugin { 'roundcube/rcsample':
           ensure => 'v0.2.3',
         }
-      EOS
+      PUPPET
     }
 
     specify 'should provision with no errors' do
