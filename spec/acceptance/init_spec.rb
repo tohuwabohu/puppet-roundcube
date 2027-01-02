@@ -1,32 +1,7 @@
 require 'spec_helper_acceptance'
 
 describe 'roundcube' do
-  context 'with default configuration' do
-    let(:manifest) { <<-EOS
-        $required_directories = [
-          '/opt',
-          '/var/cache/puppet',
-          '/var/cache/puppet/archives',
-          '/var/www',
-        ]
-
-        file { $required_directories:
-          ensure => directory,
-        }                            
-
-        class { 'php': }
-        -> class { 'roundcube': }
-      EOS
-    }
-
-    specify 'should provision with no errors' do
-      apply_manifest(manifest, :catch_failures => true)
-    end
-
-    specify 'should be idempotent' do
-      apply_manifest(manifest, :catch_changes => true)
-    end
-
+  it_behaves_like 'the example', 'init.pp' do
     describe file('/var/www/roundcubemail/composer.json') do
       it { should be_file }
       it { should be_owned_by 'root' }
@@ -65,40 +40,7 @@ describe 'roundcube' do
     end
   end
 
-  context 'with custom configuration' do
-    let(:manifest) { <<-EOS
-        $required_directories = [
-          '/opt',
-          '/var/cache/puppet',
-          '/var/cache/puppet/archives',
-          '/var/www',
-        ]
-
-        file { $required_directories:
-          ensure => directory,
-        }
-                                 
-        class { 'php': }
-        -> class { 'roundcube':
-          imap_host    => 'ssl://localhost',
-          imap_port    => 993,
-          des_key      => 'beefbeefbeefbeefbeefbeef',
-          options_hash => {
-            'language'    => 'en_US', # override auto-detection
-            'support_url' => 'http://example.com/helpdesk',
-          },
-        }
-      EOS
-    }
-
-    specify 'should provision with no errors' do
-      apply_manifest(manifest, :catch_failures => true)
-    end
-
-    specify 'should be idempotent' do
-      apply_manifest(manifest, :catch_changes => true)
-    end
-
+  it_behaves_like 'the example', 'init_with_config_options.pp' do
     describe file('/var/www/roundcubemail/config/config.inc.php') do
       its(:content) { should match /^\$config\['imap_host'\] = 'ssl:\/\/localhost:993';$/ }
       its(:content) { should match /^\$config\['des_key'\] = 'beefbeefbeefbeefbeefbeef';$/ }
@@ -111,37 +53,7 @@ describe 'roundcube' do
     end
   end
 
-  context 'with custom template' do
-    let(:manifest) { <<-EOS
-        $required_directories = [
-          '/opt',
-          '/var/cache/puppet',
-          '/var/cache/puppet/archives',
-          '/var/www',
-        ]
-
-        file { $required_directories:
-          ensure => directory,
-        }
-
-        class { 'php': }
-        -> class { 'roundcube':
-          config_file_template => 'roundcube/config/options.php.erb',
-          options_hash         => {
-            'support_url' => 'http://example.com/',
-          },
-        }
-      EOS
-    }
-
-    specify 'should provision with no errors' do
-      apply_manifest(manifest, :catch_failures => true)
-    end
-
-    specify 'should be idempotent' do
-      apply_manifest(manifest, :catch_changes => true)
-    end
-
+  it_behaves_like 'the example', 'init_with_config_template.pp' do
     describe file('/var/www/roundcubemail/config/config.inc.php') do
       its(:content) { should match /^\$config\['support_url'\] = 'http:\/\/example\.com\/';$/ }
     end
@@ -151,35 +63,7 @@ describe 'roundcube' do
     end
   end
 
-  context 'with 1.7.x' do
-    let(:manifest) { <<-EOS
-        $required_directories = [
-          '/opt',
-          '/var/cache/puppet',
-          '/var/cache/puppet/archives',
-          '/var/www',
-        ]
-
-        file { $required_directories:
-          ensure => directory,
-        }                            
-
-        class { 'php': }
-        -> class { 'roundcube': 
-          version => '1.7.1',
-          checksum => '1e0382bcefd627ab0b6285d3181ddfba5b444fdcf6d49f33f5ea15fbf97864ef',
-        }
-      EOS
-    }
-
-    specify 'should provision with no errors' do
-      apply_manifest(manifest, :catch_failures => true)
-    end
-
-    specify 'should be idempotent' do
-      apply_manifest(manifest, :catch_changes => true)
-    end
-
+  it_behaves_like 'the example', 'init_with_version_1.7.pp' do
     describe file('/opt/roundcubemail-1.7.1/composer.json') do
       it { should be_file }
       it { should be_owned_by 'root' }

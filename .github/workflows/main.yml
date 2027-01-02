@@ -7,15 +7,15 @@ on:
 
 jobs:
   unit-tests:
-    name: "Puppet ${{ matrix.puppet-version }} Unit Tests"
+    name: "Puppet ${{ matrix.openvox-version }} (Ruby ${{ matrix.ruby-version }})"
     runs-on: ubuntu-latest
     strategy:
       matrix:
         include:
-          - ruby-version: 3.1
-            puppet-version: 7
-          - ruby-version: 3.2
-            puppet-version: 8
+          - ruby-version: 3.4
+            openvox-version: 8
+          - ruby-version: 3.4
+            openvox-version: 9
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
@@ -23,30 +23,24 @@ jobs:
           ruby-version: ${{matrix.ruby-version}}
       - run: bundle install
         env:
-          PUPPET_VERSION: "~> ${{ matrix.puppet-version }}"
+          OPENVOX_GEM_VERSION: "~> ${{ matrix.openvox-version }}"
       - run: bundle exec rake test
         env:
-          PUPPET_VERSION: "~> ${{ matrix.puppet-version }}"
+          OPENVOX_GEM_VERSION: "~> ${{ matrix.openvox-version }}"
           SPEC_OPTS: '--format documentation'
 
   acceptance-tests:
-    name: "${{ matrix.label }} Acceptance Tests"
+    name: "${{ matrix.label }}"
     runs-on: ubuntu-latest
     strategy:
       matrix:
         include:
-          - beaker-set: debian-10-64
-            label: "Debian 10"
-          - beaker-set: debian-11-64
-            label: "Debian 11"
-          - beaker-set: default
-            label: "Debian 12"
-          - beaker-set: ubuntu-2004-64
-            label: "Ubuntu 20.04"
-          - beaker-set: ubuntu-2204-64
-            label: "Ubuntu 22.04"
-          - beaker-set: ubuntu-2404-64
-            label: "Ubuntu 24.04"
+          - label: "OpenVox 8 - Debian 12"
+            puppet-collection: openvox8
+            beaker-set: debian12-64
+          - label: "OpenVox 8 - Ubuntu 22.04"
+            puppet-collection: openvox8
+            beaker-set: ubuntu2204-64
     steps:
       - uses: docker/login-action@v4.8.0
         with:
@@ -56,3 +50,7 @@ jobs:
       - uses: ruby/setup-ruby@v1
       - run: bundle install
       - run: bundle exec rake beaker
+        env:
+          BEAKER_HYPERVISOR: docker
+          BEAKER_SETFILE: "${{ matrix.beaker-set }}"
+          BEAKER_PUPPET_COLLECTION: "${{ matrix.puppet-collection }}"

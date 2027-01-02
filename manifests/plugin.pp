@@ -39,8 +39,7 @@ define roundcube::plugin (
   if $system_plugin {
     $plugin_name = $name
   }
-  else
-  {
+  else {
     $plugin_name = $title_array[1]
   }
 

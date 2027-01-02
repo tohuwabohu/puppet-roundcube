@@ -7,7 +7,6 @@
 # Copyright 2015 Martin Meinhold, unless otherwise noted.
 #
 class roundcube::config inherits roundcube {
-
   $application_dir = $roundcube::install::target
   $config_file = "${application_dir}/config/config.inc.php"
 

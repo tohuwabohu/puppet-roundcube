@@ -16,6 +16,13 @@ fixtures:
     cron:
       repo: "https://github.com/puppetlabs/puppetlabs-cron_core"
       ref: "v1.2.0"
-  symlinks:
-    roundcube: "#{source_dir}"
-
+    # acceptance test dependencies
+    apache:
+      repo: "https://github.com/puppetlabs/puppetlabs-apache.git"
+      ref: "v13.6.0"
+    php:
+      repo: "https://github.com/voxpupuli/puppet-php.git"
+      ref: "v11.0.0"
+    inifile:
+      repo: "https://github.com/puppetlabs/puppetlabs-inifile.git"
+      ref: "v6.6.1"

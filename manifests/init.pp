@@ -99,6 +99,9 @@
 #   Specify custom Roundcube configuration settings. See config/defaults.inc.php in the roundcube directory for a
 #   complete list of possible configuration arguments.
 #
+# [*plugins_manage*]
+#   Whether to manage plugins for Roundcube: either `true` or `false`.
+#
 # [*cronjobs_manage*]
 #   Whether to manage cronjobs for Roundcube: either `true` or `false`.
 #
@@ -141,7 +144,6 @@ class roundcube (
   Optional[String] $config_file_template    = undef,
   Hash $options_hash                        = {},
 ) inherits roundcube::params {
-
   if !empty($plugins) and $plugins_manage == false {
     fail("Class[Roundcube]: conflicting parameters - plugin configuration disabled but plugins specified: ${plugins}")
   }
