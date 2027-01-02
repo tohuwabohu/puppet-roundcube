@@ -13,9 +13,9 @@ jobs:
       matrix:
         include:
           - ruby-version: 3.4
-            openvox-version: 7
-          - ruby-version: 3.4
             openvox-version: 8
+          - ruby-version: 3.4
+            openvox-version: 9
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
