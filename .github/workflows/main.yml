@@ -7,15 +7,15 @@ on:
 
 jobs:
   unit-tests:
-    name: "Puppet ${{ matrix.puppet-version }} Unit Tests"
+    name: "Puppet ${{ matrix.openvox-version }} (Ruby ${{ matrix.ruby-version }})"
     runs-on: ubuntu-latest
     strategy:
       matrix:
         include:
           - ruby-version: 3.4
-            puppet-version: 7
+            openvox-version: 7
           - ruby-version: 3.4
-            puppet-version: 8
+            openvox-version: 8
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
@@ -23,24 +23,24 @@ jobs:
           ruby-version: ${{matrix.ruby-version}}
       - run: bundle install
         env:
-          PUPPET_VERSION: "~> ${{ matrix.puppet-version }}"
+          OPENVOX_GEM_VERSION: "~> ${{ matrix.openvox-version }}"
       - run: bundle exec rake test
         env:
-          PUPPET_VERSION: "~> ${{ matrix.puppet-version }}"
+          OPENVOX_GEM_VERSION: "~> ${{ matrix.openvox-version }}"
           SPEC_OPTS: '--format documentation'
 
   acceptance-tests:
-    name: "${{ matrix.label }} Acceptance Tests"
+    name: "${{ matrix.label }}"
     runs-on: ubuntu-latest
     strategy:
       matrix:
         include:
-          - beaker-set: debian12-64
+          - label: "OpenVox 8 - Debian 12"
             puppet-collection: openvox8
-            label: "Debian 12"
-          - beaker-set: ubuntu2204-64
+            beaker-set: debian12-64
+          - label: "OpenVox 8 - Ubuntu 22.04"
             puppet-collection: openvox8
-            label: "Ubuntu 22.04"
+            beaker-set: ubuntu2204-64
     steps:
       - uses: docker/login-action@v4.8.0
         with:
